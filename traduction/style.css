@@ -1,0 +1,39 @@
+/* Traduction. Se lit de loin, posé sur une table : la traduction en grand, ce qui a été dit en petit dessous.
+   Une teinte par langue d'arrivée, bleu pour le français, brique pour l'anglais. */
+:root { --fond: #f4f0e8; --encre: #18150f; --encre2: #6b6256; --trait: rgba(24, 21, 15, .14);
+  --fr: #1f4fa3; --en: #a83a22; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root { --fond: #0f0e0c; --encre: #f3efe7; --encre2: #a79f92; --trait: rgba(243, 239, 231, .18); --fr: #9dbdff; --en: #ffab94; }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; display: flex; flex-direction: column; background: var(--fond); color: var(--encre); -webkit-text-size-adjust: 100%;
+  font: 17px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+p { margin: 0; }
+#fil { flex: 1; min-height: 0; overflow-y: auto; width: 100%; max-width: 60rem; margin: 0 auto;
+  padding: max(28px, env(safe-area-inset-top)) clamp(20px, 5vw, 56px) 28px; }
+header { display: grid; gap: 14px; max-width: 34rem; }
+h1 { margin: 0; font: 800 clamp(2.4rem, 7vw, 3.6rem)/1 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; letter-spacing: -.035em; }
+.note { color: var(--encre2); font-size: .92rem; }
+.commence header { display: none; }
+article { padding-bottom: 30px; overflow-wrap: anywhere; }
+article p:first-child { font-size: clamp(1.7rem, 4.6vw, 2.7rem); line-height: 1.2; font-weight: 600; letter-spacing: -.015em; text-wrap: pretty; }
+article[data-langue="en"] p:first-child { color: var(--fr); }
+article[data-langue="fr"] p:first-child { color: var(--en); }
+.original { margin-top: 6px; color: var(--encre2); }
+.provisoire p:first-child { opacity: .62; }
+
+footer { display: grid; justify-items: center; gap: 12px; border-top: 1px solid var(--trait);
+  padding: 14px 20px max(16px, env(safe-area-inset-bottom)); }
+#etat { min-height: 1.45em; color: var(--encre2); text-align: center; font-variant-numeric: tabular-nums; }
+#ecouter { --niveau: 0; min-width: 12rem; min-height: 56px; padding: 0 32px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--encre); color: var(--fond); font: 700 1.15rem ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+#ecouter:disabled { opacity: .5; cursor: progress; }
+/* l'anneau suit la voix : on voit que le micro entend */
+.ecoute #ecouter { box-shadow: 0 0 0 calc(3px + 13px * var(--niveau)) color-mix(in srgb, var(--encre) 20%, transparent); transition: box-shadow .12s linear; }
+.reglages { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; font-size: .95rem; }
+.reglages label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+select { font: inherit; color: inherit; background: transparent; border: 1px solid var(--trait); border-radius: 8px; padding: 6px 8px; }
+option { color: CanvasText; background: Canvas; }
+input { width: 20px; height: 20px; accent-color: var(--encre); }
+:focus-visible { outline: 3px solid var(--fr); outline-offset: 3px; }

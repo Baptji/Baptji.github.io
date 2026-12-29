@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Traduction</title>
+<meta name="description" content="Posez l'appareil à côté de quelqu'un : le français s'affiche en anglais, l'anglais en français, en direct.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="fil" aria-live="polite">
+  <header>
+    <h1>Traduction</h1>
+    <p>Posez l'appareil près de la personne qui parle. Le français s'affiche en anglais, l'anglais en français.</p>
+    <p class="note">La première fois, plusieurs centaines de Mo sont téléchargés. La voix ne quitte jamais l'appareil.</p>
+  </header>
+</main>
+<footer>
+  <p id="etat" role="status"></p>
+  <button id="ecouter" type="button">Écouter</button>
+  <div class="reglages">
+    <label><input id="voix" type="checkbox"> Lire à voix haute</label>
+    <label>Précision <select id="precision">
+      <option value="rapide">rapide</option><option value="normale">normale</option><option value="fine">fine, plus lente</option>
+    </select></label>
+  </div>
+</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

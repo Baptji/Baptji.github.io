@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Traduction — vérifications</title>
+<style>body { font: 13px/1.5 ui-monospace, Menlo, monospace; margin: 20px; } .echec { color: #c2001b; font-weight: 700; }</style></head>
+<body><h1>Traduction — vérifications</h1><div id="sortie"></div>
+<script type="module">
+  import { Reechantillonneur, Decoupeur, FREQ } from './js/son.js';
+  import { nettoyer, phrases } from './js/texte.js';
+  let echecs = 0, total = 0;
+  const verifier = (nom, ok, detail = '') => { total++; if (!ok) echecs++;
+    const d = document.createElement('div'); d.className = ok ? 'ok' : 'echec'; d.textContent = `${ok ? 'ok   ' : 'ÉCHEC'} ${nom} ${detail}`; sortie.append(d); };
+  const son = (f, freq, duree, a = 0.3) => Float32Array.from({ length: Math.round(duree * freq) }, (_, i) => a * Math.sin(2 * Math.PI * f * i / freq));
+  const eff = (x) => Math.sqrt(x.reduce((a, v) => a + v * v, 0) / x.length);
+  const parBlocs = (x, n, f) => { for (let i = 0; i < x.length; i += n) f(x.subarray(i, i + n)); };
+
+  for (const freq of [16000, 44100, 48000]) {
+    const passer = (f) => { const r = new Reechantillonneur(freq), s = []; parBlocs(son(f, freq, 1), 2048, (b) => s.push(...r.traiter(b))); return s; };
+    const grave = passer(440), n = grave.length;
+    verifier(`${freq} Hz → 16 kHz : durée`, Math.abs(n - FREQ) < 60, n);
+    const ecart = eff(grave.slice(200, -200).map((v, i) => v - 0.3 * Math.sin(2 * Math.PI * 440 * (i + 200) / FREQ)));
+    verifier(`${freq} Hz : le 440 Hz passe intact, sans raccord entre blocs`, ecart < 0.003, ecart.toFixed(5));
+    if (freq > 16000) { const aigu = eff(passer(12000).slice(200, -200)); verifier(`${freq} Hz : le 12 kHz ne se replie pas`, aigu < 0.01, aigu.toFixed(5)); }
+  }
+
+  const couper = (...morceaux) => { const l = [], d = new Decoupeur((a) => l.push(a.length / FREQ));
+    for (const [duree, a] of morceaux) parBlocs(Float32Array.from({ length: duree * FREQ }, () => (Math.random() * 2 - 1) * a), 683, (b) => d.pousser(b)); return [l, d]; };
+  const FOND = 0.002, VOIX = 0.2;
+  let [l] = couper([1, FOND], [2, VOIX], [1, FOND], [3, VOIX], [1, FOND]);
+  verifier('deux phrases', l.length === 2 && Math.abs(l[0] - 3) < 0.2 && Math.abs(l[1] - 4) < 0.2, l);
+  [l] = couper([1, FOND], [1, VOIX], [0.4, FOND], [1, VOIX], [1, FOND]);
+  verifier('une hésitation ne coupe pas', l.length === 1, l);
+  [l] = couper([1, FOND], [0.1, VOIX], [2, FOND]);
+  verifier('un choc n\'est pas une phrase', l.length === 0, l);
+  // une voix a des creux entre les syllabes (un son continu pendant 40 s serait, à raison, pris pour un ventilateur)
+  [l] = couper([1, FOND], ...Array(100).fill([[0.32, VOIX], [0.08, FOND]]).flat(), [1, FOND]);
+  verifier('un long discours est coupé avant 30 s', l.length >= 3 && Math.max(...l) <= 15 && l.reduce((a, b) => a + b) > 38, l);
+  [l] = couper([8, 0.02], [2, VOIX], [1, 0.02]);
+  verifier('dans une pièce bruyante, la voix ressort', l.at(-1) < 4, l);
+  const [, d] = couper([1, FOND], [2, VOIX]);
+  verifier('la phrase ouverte se lit en cours de route', Math.abs(d.enCours().length / FREQ - 2.3) < 0.1);
+
+  verifier('générique inventé', nettoyer(' Sous-titres réalisés par la communauté d\'Amara.org') === '' && nettoyer('Thank you for watching!') === '');
+  verifier('bruits notés', nettoyer('[Musique]') === '' && nettoyer('(rires) Bonjour') === 'Bonjour' && nettoyer(' ... ') === '');
+  verifier('boucle', nettoyer('oui '.repeat(20)) === '' && nettoyer('oui oui') === 'oui oui');
+  verifier('phrases', JSON.stringify(phrases('Bonjour. Ça va ? Il fait 3.5 degrés. M. Martin arrive')) === JSON.stringify(['Bonjour.', 'Ça va ?', 'Il fait 3.5 degrés.', 'M. Martin arrive']), JSON.stringify(phrases('Bonjour. Ça va ? Il fait 3.5 degrés. M. Martin arrive')));
+  document.body.dataset.resultat = `${total - echecs}/${total}`;
+  sortie.insertAdjacentHTML('afterbegin', `<b>${total - echecs}/${total}</b>`);
+</script></body></html>
