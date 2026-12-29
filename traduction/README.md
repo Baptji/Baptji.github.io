@@ -2,8 +2,22 @@
 
 Une page à poser à côté de quelqu'un : ce qui est dit en français s'affiche en anglais, et l'inverse, sans rien régler.
 
-Essayer : `python3 -m http.server` à la racine du site, puis http://localhost:8000/traduction/ (le micro exige `localhost` ou https).
-Vérifications : `traduction/tests.html`.
+**État : première version, commencée le 29/12/2026 dans une session en ligne. Pas publiée** : elle n'est que sur la branche
+`claude/confident-ptolemy-lfyvq2`, pas sur `main`. À comparer avec les notes d'idées, qui n'étaient pas lisibles de là.
+
+## Reprendre sur l'ordinateur
+
+Dans le dossier du site :
+
+    git fetch origin claude/confident-ptolemy-lfyvq2
+    git switch claude/confident-ptolemy-lfyvq2
+    python3 -m http.server
+
+puis http://localhost:8000/traduction/ dans Chrome (le micro exige `localhost` ou https). Vérifications :
+http://localhost:8000/traduction/tests.html. Pour revenir au site : `git switch main`.
+
+Attention : `publier.sh` fait `git add -A` et envoie la branche courante ; revenir sur `main` avant de s'en servir.
+Fusionner cette branche dans `main` mettrait l'app en ligne.
 
 ## Fonctionnement
 
@@ -19,6 +33,21 @@ micro (`js/capteur.js`) → 16 kHz et découpage en phrases (`js/son.js`) → `j
 
 Whisper base : 4 à 6 s par phrase sur un fil ; 2,6 à 3,7 s sur plusieurs fils ; traduction : 0,2 à 1 s.
 Trop lent pour du vrai direct : tout dépend de WebGPU, **pas encore essayé**.
+
+## Essayé, pas essayé
+
+- Essayé dans Chromium : la chaîne entière, avec deux enregistrements de vraies voix (un anglais, un français) dans un faux micro ;
+  le chargement depuis les vraies adresses ; `tests.html` (18/18).
+- Pas essayé : WebGPU, Mac, iPhone, vrai micro dans une vraie pièce, lecture à voix haute, précisions « rapide » et « fine ».
+
+## Mac ou iPhone
+
+- Mac : le plus prometteur (WebGPU dans Chrome, ou Safari 26). Si le texte s'affiche pendant que la personne parle, la machine
+  suit : la relecture en direct ne s'active que si un passage de Whisper dure moins de 1,5 s.
+- iPhone 13 Pro : a un GPU, utilisable par Safari à partir d'iOS 26. Risque : la mémoire, Safari peut fermer la page. Commencer par
+  « rapide ». Il faut une adresse https, donc une mise en ligne ou un tunnel.
+- Si la page est trop lourde pour l'iPhone : une app native avec la reconnaissance vocale et la traduction d'Apple, plus légères.
+  À régler alors : la détection de la langue, que la reconnaissance d'Apple ne ferait pas d'elle-même (à vérifier).
 
 ## À faire
 
