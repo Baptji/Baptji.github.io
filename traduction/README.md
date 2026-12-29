@@ -2,22 +2,20 @@
 
 Une page à poser à côté de quelqu'un : ce qui est dit en français s'affiche en anglais, et l'inverse, sans rien régler.
 
-**État : première version, commencée le 29/12/2026 dans une session en ligne. Pas publiée** : elle n'est que sur la branche
-`claude/confident-ptolemy-lfyvq2`, pas sur `main`. À comparer avec les notes d'idées, qui n'étaient pas lisibles de là.
+**État : première version, faite le 29/12/2026 dans une session en ligne**, publiée sur https://baptji.github.io/traduction/,
+sans lien depuis l'accueil. À comparer avec les notes d'idées, qui n'étaient pas lisibles de là.
 
 ## Reprendre sur l'ordinateur
 
-Dans le dossier du site :
+Dans le dossier du site, sur `main` :
 
-    git fetch origin claude/confident-ptolemy-lfyvq2
-    git switch claude/confident-ptolemy-lfyvq2
+    git pull
     python3 -m http.server
 
 puis http://localhost:8000/traduction/ dans Chrome (le micro exige `localhost` ou https). Vérifications :
-http://localhost:8000/traduction/tests.html. Pour revenir au site : `git switch main`.
+http://localhost:8000/traduction/tests.html.
 
-Attention : `publier.sh` fait `git add -A` et envoie la branche courante ; revenir sur `main` avant de s'en servir.
-Fusionner cette branche dans `main` mettrait l'app en ligne.
+Faire ce `git pull` avant de lancer `publier.sh`, qui ne le fait pas : sinon GitHub refuse l'envoi.
 
 ## Fonctionnement
 
@@ -45,7 +43,7 @@ Trop lent pour du vrai direct : tout dépend de WebGPU, **pas encore essayé**.
 - Mac : le plus prometteur (WebGPU dans Chrome, ou Safari 26). Si le texte s'affiche pendant que la personne parle, la machine
   suit : la relecture en direct ne s'active que si un passage de Whisper dure moins de 1,5 s.
 - iPhone 13 Pro : a un GPU, utilisable par Safari à partir d'iOS 26. Risque : la mémoire, Safari peut fermer la page. Commencer par
-  « rapide ». Il faut une adresse https, donc une mise en ligne ou un tunnel.
+  « rapide ». Essayer sur https://baptji.github.io/traduction/.
 - Si la page est trop lourde pour l'iPhone : une app native avec la reconnaissance vocale et la traduction d'Apple, plus légères.
   À régler alors : la détection de la langue, que la reconnaissance d'Apple ne ferait pas d'elle-même (à vérifier).
 
